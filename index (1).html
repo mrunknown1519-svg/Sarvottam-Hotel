@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel Sarvottam — Digital Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c96d;
+    --gold-dark: #a07630;
+    --deep: #0e0b07;
+    --surface: #1a1510;
+    --card: #221c14;
+    --text: #f5edd8;
+    --muted: #9a8b6e;
+    --accent: #d4582a;
+    --success: #4caf74;
+    --border: rgba(201,168,76,0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--deep);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── 3D Scene Background ── */
+  .scene-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .scene-bg canvas { width: 100%; height: 100%; }
+
+  /* ── Layout ── */
+  .app { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* ── Header ── */
+  header {
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(20px);
+    background: rgba(14,11,7,0.7);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .hotel-brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 44px; height: 44px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; color: var(--deep); font-weight: 700;
+    box-shadow: 0 0 20px rgba(201,168,76,0.3);
+  }
+  .brand-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; color: var(--gold-light);
+    letter-spacing: 0.05em;
+  }
+  .brand-text p { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; }
+
+  .table-badge {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(201,168,76,0.12);
+    border: 1px solid var(--border);
+    border-radius: 100px; padding: 6px 16px;
+    font-size: 0.8rem; color: var(--gold);
+  }
+  .table-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); animation: pulse-dot 2s infinite; }
+  @keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+
+  .cart-btn {
+    position: relative; background: var(--gold); color: var(--deep);
+    border: none; border-radius: 100px; padding: 8px 20px;
+    font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 0.85rem;
+    cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+  }
+  .cart-btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .cart-count {
+    background: var(--accent); color: white; border-radius: 50%;
+    width: 18px; height: 18px; font-size: 0.7rem; display: flex;
+    align-items: center; justify-content: center; font-weight: 700;
+    display: none;
+  }
+  .cart-count.show { display: flex; }
+
+  /* ── Hero Banner ── */
+  .hero {
+    padding: 3rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    color: var(--gold-light);
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+  .hero-title em { color: var(--text); font-style: italic; }
+  .hero-sub { color: var(--muted); font-size: 0.95rem; letter-spacing: 0.05em; }
+  .divider {
+    width: 80px; height: 1px; background: var(--gold);
+    margin: 1rem auto; opacity: 0.5;
+    position: relative;
+  }
+  .divider::before, .divider::after {
+    content: ''; position: absolute; top: -2px;
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--gold);
+  }
+  .divider::before { left: -6px; }
+  .divider::after { right: -6px; }
+
+  /* ── Category Nav ── */
+  .cat-nav {
+    display: flex; gap: 8px; padding: 0 2rem 1.5rem;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .cat-nav::-webkit-scrollbar { display: none; }
+  .cat-btn {
+    flex-shrink: 0; padding: 8px 20px; border-radius: 100px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    color: var(--muted); font-size: 0.85rem;
+    cursor: pointer; transition: all 0.2s; white-space: nowrap;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .cat-btn.active {
+    background: var(--gold); color: var(--deep);
+    border-color: var(--gold); font-weight: 500;
+  }
+  .cat-btn:hover:not(.active) { border-color: var(--gold); color: var(--gold); }
+
+  /* ── Menu Grid ── */
+  .menu-section { padding: 0 2rem 2rem; flex: 1; }
+  .section-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; color: var(--gold); letter-spacing: 0.1em;
+    text-transform: uppercase; margin-bottom: 1.2rem;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.2rem;
+  }
+
+  /* ── Menu Card ── */
+  .menu-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-style: preserve-3d;
+    cursor: pointer;
+    position: relative;
+  }
+  .menu-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.06) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.3s;
+    border-radius: 16px;
+    pointer-events: none;
+  }
+  .menu-card:hover { transform: translateY(-6px) rotateX(2deg); border-color: rgba(201,168,76,0.4); }
+  .menu-card:hover::before { opacity: 1; }
+
+  .card-img {
+    width: 100%; height: 160px; object-fit: cover;
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .card-img-bg {
+    width: 100%; height: 160px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3.5rem;
+    position: relative;
+  }
+  .card-img-bg::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, var(--card) 0%, transparent 60%);
+  }
+
+  .veg-badge, .nonveg-badge {
+    position: absolute; top: 10px; right: 10px; z-index: 2;
+    width: 18px; height: 18px; border-radius: 3px;
+    border: 1.5px solid; display: flex; align-items: center; justify-content: center;
+  }
+  .veg-badge { border-color: var(--success); }
+  .veg-badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+  .nonveg-badge { border-color: var(--accent); }
+  .nonveg-badge::before { content: ''; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 9px solid var(--accent); }
+
+  .bestseller-tag {
+    position: absolute; top: 10px; left: 10px; z-index: 2;
+    background: var(--gold); color: var(--deep);
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em;
+    padding: 3px 8px; border-radius: 100px; text-transform: uppercase;
+  }
+
+  .card-body { padding: 1rem; }
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem; color: var(--text);
+    margin-bottom: 4px;
+  }
+  .card-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.5; margin-bottom: 0.8rem; }
+  .card-footer { display: flex; align-items: center; justify-content: space-between; }
+  .card-price { font-size: 1.1rem; font-weight: 500; color: var(--gold-light); }
+  .card-price span { font-size: 0.75rem; color: var(--muted); font-weight: 300; }
+
+  .add-btn {
+    background: transparent; border: 1px solid var(--gold);
+    color: var(--gold); border-radius: 100px;
+    padding: 6px 16px; font-size: 0.8rem; cursor: pointer;
+    transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .add-btn:hover { background: var(--gold); color: var(--deep); }
+  .add-btn.in-cart { background: var(--gold); color: var(--deep); }
+
+  .qty-controls {
+    display: none; align-items: center; gap: 8px;
+  }
+  .qty-controls.show { display: flex; }
+  .qty-btn {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--gold); color: var(--deep);
+    border: none; cursor: pointer; font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; transition: all 0.15s;
+  }
+  .qty-btn:hover { transform: scale(1.1); }
+  .qty-num { font-size: 0.9rem; font-weight: 500; color: var(--gold-light); min-width: 16px; text-align: center; }
+
+  /* ── Cart Panel ── */
+  .cart-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    backdrop-filter: blur(4px);
+  }
+  .cart-overlay.open { opacity: 1; pointer-events: all; }
+  .cart-panel {
+    position: fixed; right: 0; top: 0; bottom: 0; width: min(420px, 100vw);
+    background: var(--surface); z-index: 201;
+    transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.34, 1.2, 0.64, 1);
+    display: flex; flex-direction: column;
+    border-left: 1px solid var(--border);
+  }
+  .cart-panel.open { transform: translateX(0); }
+
+  .cart-header {
+    padding: 1.5rem; display: flex; align-items: center;
+    justify-content: space-between; border-bottom: 1px solid var(--border);
+  }
+  .cart-header h2 { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--gold-light); }
+  .close-btn {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--border); border: none; color: var(--text);
+    cursor: pointer; font-size: 1.2rem; display: flex;
+    align-items: center; justify-content: center; transition: all 0.2s;
+  }
+  .close-btn:hover { background: var(--card); }
+
+  .cart-items { flex: 1; overflow-y: auto; padding: 1rem 1.5rem; }
+  .cart-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .cart-item-emoji { font-size: 2rem; flex-shrink: 0; }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-size: 0.9rem; color: var(--text); margin-bottom: 2px; }
+  .cart-item-price { font-size: 0.8rem; color: var(--gold); }
+  .cart-item-controls { display: flex; align-items: center; gap: 8px; }
+
+  .cart-empty {
+    text-align: center; padding: 3rem 1rem;
+    color: var(--muted);
+  }
+  .cart-empty .empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.4; }
+  .cart-empty p { font-size: 0.9rem; }
+
+  .cart-footer { padding: 1.5rem; border-top: 1px solid var(--border); }
+  .cart-summary { margin-bottom: 1rem; }
+  .summary-row {
+    display: flex; justify-content: space-between;
+    font-size: 0.85rem; color: var(--muted); margin-bottom: 6px;
+  }
+  .summary-row.total {
+    font-size: 1rem; color: var(--text); font-weight: 500;
+    padding-top: 8px; border-top: 1px solid var(--border); margin-top: 4px;
+  }
+  .summary-row.total .amt { color: var(--gold-light); font-size: 1.1rem; }
+
+  .special-req {
+    width: 100%; background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px; color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem; resize: none; height: 60px; margin-bottom: 1rem; outline: none;
+  }
+  .special-req:focus { border-color: var(--gold); }
+  .special-req::placeholder { color: var(--muted); }
+
+  .order-btn {
+    width: 100%; padding: 14px; background: var(--gold);
+    color: var(--deep); border: none; border-radius: 12px;
+    font-family: 'Playfair Display', serif; font-size: 1rem;
+    font-weight: 700; cursor: pointer; transition: all 0.2s;
+    letter-spacing: 0.03em;
+  }
+  .order-btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .order-btn:active { transform: translateY(0); }
+  .order-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ── Success Modal ── */
+  .success-modal {
+    position: fixed; inset: 0; z-index: 300;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .success-modal.show { opacity: 1; pointer-events: all; }
+  .success-box {
+    background: var(--card); border: 1px solid var(--gold);
+    border-radius: 20px; padding: 2.5rem; text-align: center;
+    max-width: 360px; width: 90%;
+    transform: scale(0.8); transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 0 60px rgba(201,168,76,0.2);
+  }
+  .success-modal.show .success-box { transform: scale(1); }
+  .success-icon {
+    font-size: 3.5rem; margin-bottom: 1rem;
+    animation: bounce-in 0.6s ease 0.2s both;
+  }
+  @keyframes bounce-in {
+    0% { transform: scale(0) rotate(-10deg); }
+    70% { transform: scale(1.2) rotate(3deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+  .success-box h2 { font-family: 'Playfair Display', serif; color: var(--gold-light); font-size: 1.4rem; margin-bottom: 0.5rem; }
+  .success-box p { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
+  .order-id { color: var(--gold); font-weight: 500; font-size: 1rem; margin: 1rem 0; }
+  .est-time {
+    background: rgba(201,168,76,0.1); border-radius: 8px;
+    padding: 10px; color: var(--text); font-size: 0.85rem; margin: 1rem 0;
+  }
+  .close-success {
+    margin-top: 1.2rem; padding: 10px 28px;
+    background: var(--gold); color: var(--deep); border: none;
+    border-radius: 100px; font-family: 'DM Sans', sans-serif;
+    font-weight: 500; cursor: pointer; transition: all 0.2s;
+  }
+  .close-success:hover { background: var(--gold-light); }
+
+  /* ── QR Page ── */
+  .qr-page {
+    display: none; position: fixed; inset: 0; z-index: 300;
+    background: var(--deep); flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 2rem;
+  }
+  .qr-page.show { display: flex; }
+  .qr-frame {
+    width: 200px; height: 200px;
+    border: 3px solid var(--gold); border-radius: 16px;
+    padding: 12px; margin: 1.5rem auto;
+    background: white;
+    box-shadow: 0 0 40px rgba(201,168,76,0.3);
+  }
+  .qr-frame svg { width: 100%; height: 100%; }
+  .scan-btn {
+    margin-top: 1.5rem; padding: 12px 32px;
+    background: var(--gold); color: var(--deep); border: none;
+    border-radius: 100px; font-family: 'Playfair Display', serif;
+    font-size: 1rem; cursor: pointer; transition: all 0.2s;
+  }
+  .scan-btn:hover { background: var(--gold-light); }
+
+  /* ── Floating 3D particles ── */
+  .particle { position: fixed; pointer-events: none; z-index: 0; border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<!-- 3D animated background -->
+<div class="scene-bg">
+  <canvas id="bgCanvas"></canvas>
+</div>
+
+<!-- QR Scan Landing -->
+<div class="qr-page show" id="qrPage">
+  <p style="color:var(--muted);font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:0.5rem">Hotel Sarvottam</p>
+  <h1 style="font-family:'Playfair Display',serif;font-size:2rem;color:var(--gold-light);margin-bottom:0.3rem">Table Menu</h1>
+  <p style="color:var(--muted);font-size:0.9rem">Scan the QR code below to begin ordering</p>
+  <div class="qr-frame">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <!-- QR Code (decorative realistic-looking) -->
+      <rect width="100" height="100" fill="white"/>
+      <!-- Top-left finder -->
+      <rect x="5" y="5" width="25" height="25" fill="#000" rx="3"/>
+      <rect x="8" y="8" width="19" height="19" fill="white" rx="2"/>
+      <rect x="11" y="11" width="13" height="13" fill="#000" rx="1"/>
+      <!-- Top-right finder -->
+      <rect x="70" y="5" width="25" height="25" fill="#000" rx="3"/>
+      <rect x="73" y="8" width="19" height="19" fill="white" rx="2"/>
+      <rect x="76" y="11" width="13" height="13" fill="#000" rx="1"/>
+      <!-- Bottom-left finder -->
+      <rect x="5" y="70" width="25" height="25" fill="#000" rx="3"/>
+      <rect x="8" y="73" width="19" height="19" fill="white" rx="2"/>
+      <rect x="11" y="76" width="13" height="13" fill="#000" rx="1"/>
+      <!-- Data modules -->
+      <rect x="35" y="5" width="5" height="5" fill="#000"/>
+      <rect x="45" y="5" width="5" height="5" fill="#000"/>
+      <rect x="55" y="5" width="5" height="5" fill="#000"/>
+      <rect x="35" y="15" width="5" height="5" fill="#000"/>
+      <rect x="55" y="15" width="5" height="5" fill="#000"/>
+      <rect x="40" y="25" width="5" height="5" fill="#000"/>
+      <rect x="50" y="25" width="5" height="5" fill="#000"/>
+      <rect x="5" y="35" width="5" height="5" fill="#000"/>
+      <rect x="15" y="35" width="5" height="5" fill="#000"/>
+      <rect x="25" y="35" width="5" height="5" fill="#000"/>
+      <rect x="35" y="35" width="5" height="5" fill="#000"/>
+      <rect x="45" y="35" width="5" height="5" fill="#000"/>
+      <rect x="60" y="35" width="5" height="5" fill="#000"/>
+      <rect x="75" y="35" width="5" height="5" fill="#000"/>
+      <rect x="85" y="35" width="5" height="5" fill="#000"/>
+      <rect x="5" y="45" width="5" height="5" fill="#000"/>
+      <rect x="20" y="45" width="5" height="5" fill="#000"/>
+      <rect x="40" y="45" width="5" height="5" fill="#000"/>
+      <rect x="55" y="45" width="5" height="5" fill="#000"/>
+      <rect x="70" y="45" width="5" height="5" fill="#000"/>
+      <rect x="90" y="45" width="5" height="5" fill="#000"/>
+      <rect x="10" y="55" width="5" height="5" fill="#000"/>
+      <rect x="25" y="55" width="5" height="5" fill="#000"/>
+      <rect x="45" y="55" width="5" height="5" fill="#000"/>
+      <rect x="60" y="55" width="5" height="5" fill="#000"/>
+      <rect x="80" y="55" width="5" height="5" fill="#000"/>
+      <rect x="35" y="70" width="5" height="5" fill="#000"/>
+      <rect x="50" y="70" width="5" height="5" fill="#000"/>
+      <rect x="65" y="70" width="5" height="5" fill="#000"/>
+      <rect x="80" y="70" width="5" height="5" fill="#000"/>
+      <rect x="90" y="70" width="5" height="5" fill="#000"/>
+      <rect x="35" y="80" width="5" height="5" fill="#000"/>
+      <rect x="55" y="80" width="5" height="5" fill="#000"/>
+      <rect x="75" y="80" width="5" height="5" fill="#000"/>
+      <rect x="40" y="90" width="5" height="5" fill="#000"/>
+      <rect x="60" y="90" width="5" height="5" fill="#000"/>
+      <rect x="85" y="90" width="5" height="5" fill="#000"/>
+      <!-- Timing -->
+      <rect x="35" y="35" width="5" height="5" fill="#000"/>
+      <rect x="40" y="40" width="5" height="5" fill="#000"/>
+      <rect x="35" y="45" width="5" height="5" fill="#000"/>
+      <rect x="40" y="50" width="5" height="5" fill="#000"/>
+      <rect x="35" y="55" width="5" height="5" fill="#000"/>
+      <rect x="40" y="60" width="5" height="5" fill="#000"/>
+      <rect x="35" y="65" width="5" height="5" fill="#000"/>
+    </svg>
+  </div>
+  <p style="color:var(--muted);font-size:0.8rem;max-width:260px;line-height:1.6">Point your phone camera at the QR code on your table, or tap below to open the menu directly</p>
+  <button class="scan-btn" onclick="enterMenu()">✦ Open Menu</button>
+  <p style="color:var(--muted);font-size:0.7rem;margin-top:1.5rem;letter-spacing:0.08em">Table 7 · Seat your guests, we'll do the rest</p>
+</div>
+
+<!-- Main App -->
+<div class="app" id="mainApp" style="display:none">
+  <header>
+    <div class="hotel-brand">
+      <div class="brand-icon">S</div>
+      <div class="brand-text">
+        <h1>Hotel Sarvottam</h1>
+        <p>Fine Dining Experience</p>
+      </div>
+    </div>
+    <div class="table-badge">
+      <div class="table-dot"></div>
+      Table 7
+    </div>
+    <button class="cart-btn" onclick="openCart()">
+      🛒 Cart
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </header>
+
+  <div class="hero">
+    <p style="color:var(--muted);font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;margin-bottom:0.5rem">Welcome to</p>
+    <h1 class="hero-title">Today's <em>Curated</em> Menu</h1>
+    <div class="divider"></div>
+    <p class="hero-sub">Fresh ingredients · Traditional recipes · Modern flair</p>
+  </div>
+
+  <!-- Category Nav -->
+  <div class="cat-nav" id="catNav">
+    <button class="cat-btn active" onclick="filterCat('all', this)">✦ All Items</button>
+    <button class="cat-btn" onclick="filterCat('starters', this)">🥗 Starters</button>
+    <button class="cat-btn" onclick="filterCat('mains', this)">🍛 Main Course</button>
+    <button class="cat-btn" onclick="filterCat('breads', this)">🫓 Breads</button>
+    <button class="cat-btn" onclick="filterCat('rice', this)">🍚 Rice & Biryani</button>
+    <button class="cat-btn" onclick="filterCat('desserts', this)">🍮 Desserts</button>
+    <button class="cat-btn" onclick="filterCat('drinks', this)">🥤 Beverages</button>
+  </div>
+
+  <!-- Menu -->
+  <div class="menu-section" id="menuSection"></div>
+</div>
+
+<!-- Cart Panel -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-header">
+    <h2>Your Order</h2>
+    <button class="close-btn" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer">
+    <div class="cart-summary" id="cartSummary"></div>
+    <textarea class="special-req" id="specialReq" placeholder="Any special requests? (e.g. less spicy, no onion…)"></textarea>
+    <button class="order-btn" id="placeOrderBtn" onclick="placeOrder()">Place Order</button>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div class="success-modal" id="successModal">
+  <div class="success-box">
+    <div class="success-icon">🎉</div>
+    <h2>Order Placed!</h2>
+    <p>Your delicious meal is being prepared with care.</p>
+    <div class="order-id" id="orderId">#SRV-0000</div>
+    <div class="est-time">⏱ Estimated time: <strong>20–30 minutes</strong></div>
+    <p style="font-size:0.8rem;color:var(--muted)">Sit back and relax. Our team will bring your order to Table 7.</p>
+    <button class="close-success" onclick="closeSuccess()">Continue Browsing</button>
+  </div>
+</div>
+
+<script>
+const MENU = [
+  // Starters
+  { id:1, name:'Paneer Tikka', emoji:'🧀', desc:'Marinated cottage cheese cubes grilled in tandoor with mint chutney', price:280, cat:'starters', veg:true, best:true },
+  { id:2, name:'Veg Spring Rolls', emoji:'🥢', desc:'Crispy rolls filled with seasoned vegetables and glass noodles', price:180, cat:'starters', veg:true },
+  { id:3, name:'Chicken 65', emoji:'🍗', desc:'Spicy deep-fried chicken marinated in aromatic South Indian spices', price:320, cat:'starters', veg:false, best:true },
+  { id:4, name:'Hara Bhara Kebab', emoji:'🌿', desc:'Spinach, peas and potato patties with herbs and green chutney', price:220, cat:'starters', veg:true },
+  { id:5, name:'Tandoori Prawns', emoji:'🦐', desc:'Jumbo prawns marinated in yoghurt and spices, charcoal-grilled', price:420, cat:'starters', veg:false },
+
+  // Mains
+  { id:6, name:'Dal Makhani', emoji:'🫘', desc:'Slow-cooked black lentils simmered overnight in tomato and cream', price:240, cat:'mains', veg:true, best:true },
+  { id:7, name:'Butter Chicken', emoji:'🍛', desc:'Tender chicken in velvety tomato-cream sauce with fenugreek', price:340, cat:'mains', veg:false, best:true },
+  { id:8, name:'Palak Paneer', emoji:'🥬', desc:'Fresh cottage cheese cubes in smooth spiced spinach gravy', price:260, cat:'mains', veg:true },
+  { id:9, name:'Kadhai Gosht', emoji:'🍖', desc:'Lamb cooked in a thick spiced pepper and onion masala', price:420, cat:'mains', veg:false },
+  { id:10, name:'Shahi Paneer', emoji:'🧆', desc:'Paneer in rich cashew and saffron cream sauce', price:290, cat:'mains', veg:true },
+  { id:11, name:'Fish Curry', emoji:'🐟', desc:'Fresh catch simmered in tangy Gujarati-style tomato gravy', price:380, cat:'mains', veg:false },
+
+  // Breads
+  { id:12, name:'Butter Naan', emoji:'🫓', desc:'Soft leavened bread baked in clay oven, brushed with butter', price:60, cat:'breads', veg:true },
+  { id:13, name:'Garlic Naan', emoji:'🧄', desc:'Naan topped with garlic and coriander, fresh from the tandoor', price:80, cat:'breads', veg:true, best:true },
+  { id:14, name:'Lachha Paratha', emoji:'🥙', desc:'Flaky layered whole wheat bread with crisp edges', price:70, cat:'breads', veg:true },
+  { id:15, name:'Tandoori Roti', emoji:'🫓', desc:'Whole wheat flatbread baked directly in the tandoor', price:40, cat:'breads', veg:true },
+
+  // Rice
+  { id:16, name:'Veg Dum Biryani', emoji:'🍚', desc:'Fragrant basmati rice layered with spiced vegetables and saffron', price:280, cat:'rice', veg:true, best:true },
+  { id:17, name:'Chicken Biryani', emoji:'🍗', desc:'Aromatic biryani with tender chicken marinated in yoghurt and spices', price:360, cat:'rice', veg:false, best:true },
+  { id:18, name:'Mutton Biryani', emoji:'🫕', desc:'Slow-cooked mutton biryani with caramelised onions and fried cashews', price:440, cat:'rice', veg:false },
+  { id:19, name:'Steamed Basmati', emoji:'🍚', desc:'Long-grain aged basmati rice, perfectly steamed with bay leaf', price:80, cat:'rice', veg:true },
+
+  // Desserts
+  { id:20, name:'Gulab Jamun', emoji:'🍯', desc:'Soft milk-solid dumplings soaked in rose-cardamom syrup', price:120, cat:'desserts', veg:true, best:true },
+  { id:21, name:'Kulfi Falooda', emoji:'🍨', desc:'Traditional Indian ice cream with vermicelli, basil seeds and rose syrup', price:160, cat:'desserts', veg:true },
+  { id:22, name:'Mango Phirni', emoji:'🥭', desc:'Creamy rice pudding topped with fresh Alphonso mango', price:140, cat:'desserts', veg:true },
+
+  // Drinks
+  { id:23, name:'Mango Lassi', emoji:'🥛', desc:'Chilled yoghurt blended with fresh Alphonso mango pulp', price:100, cat:'drinks', veg:true, best:true },
+  { id:24, name:'Masala Chai', emoji:'☕', desc:'Spiced milk tea brewed with ginger, cardamom and cloves', price:60, cat:'drinks', veg:true },
+  { id:25, name:'Fresh Lime Soda', emoji:'🍋', desc:'Squeezed lime with fizzy water, choice of sweet or salty', price:80, cat:'drinks', veg:true },
+  { id:26, name:'Watermelon Juice', emoji:'🍉', desc:'Fresh seasonal watermelon, chilled and lightly spiced', price:90, cat:'drinks', veg:true },
+];
+
+let cart = {};
+let currentCat = 'all';
+
+function enterMenu() {
+  document.getElementById('qrPage').classList.remove('show');
+  document.getElementById('mainApp').style.display = 'flex';
+  document.getElementById('mainApp').style.flexDirection = 'column';
+  renderMenu('all');
+  initCanvas();
+}
+
+function renderMenu(cat) {
+  const items = cat === 'all' ? MENU : MENU.filter(i => i.cat === cat);
+  const groups = {};
+  if (cat === 'all') {
+    const catOrder = ['starters','mains','breads','rice','desserts','drinks'];
+    const catNames = { starters:'Starters', mains:'Main Course', breads:'Breads & Rotis', rice:'Rice & Biryani', desserts:'Desserts', drinks:'Beverages' };
+    catOrder.forEach(c => {
+      const group = MENU.filter(i => i.cat === c);
+      if (group.length) groups[catNames[c]] = group;
+    });
+  } else {
+    const catNames = { starters:'Starters', mains:'Main Course', breads:'Breads & Rotis', rice:'Rice & Biryani', desserts:'Desserts', drinks:'Beverages' };
+    groups[catNames[cat] || cat] = items;
+  }
+
+  let html = '';
+  Object.entries(groups).forEach(([label, items]) => {
+    html += `<div class="section-label">${label}</div><div class="menu-grid">`;
+    items.forEach(item => {
+      const q = cart[item.id] || 0;
+      html += `
+      <div class="menu-card" id="card-${item.id}">
+        <div class="card-img-bg" style="background: hsl(${(item.id*37)%360},20%,18%)">
+          <span style="position:relative;z-index:1">${item.emoji}</span>
+          ${item.best ? '<div class="bestseller-tag">Bestseller</div>' : ''}
+          <div class="${item.veg ? 'veg-badge' : 'nonveg-badge'}"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-name">${item.name}</div>
+          <div class="card-desc">${item.desc}</div>
+          <div class="card-footer">
+            <div class="card-price">₹${item.price} <span>/ serving</span></div>
+            <button class="add-btn ${q>0?'in-cart':''}" id="addbtn-${item.id}" onclick="toggleAdd(${item.id})" style="${q>0?'display:none':''}">+ Add</button>
+            <div class="qty-controls ${q>0?'show':''}" id="qty-${item.id}">
+              <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+              <span class="qty-num" id="qnum-${item.id}">${q}</span>
+              <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    });
+    html += '</div><br>';
+  });
+
+  document.getElementById('menuSection').innerHTML = html;
+}
+
+function filterCat(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMenu(cat);
+}
+
+function toggleAdd(id) {
+  cart[id] = 1;
+  updateCardUI(id);
+  updateCartBadge();
+}
+
+function changeQty(id, delta) {
+  cart[id] = (cart[id] || 0) + delta;
+  if (cart[id] <= 0) delete cart[id];
+  updateCardUI(id);
+  updateCartBadge();
+}
+
+function updateCardUI(id) {
+  const q = cart[id] || 0;
+  const addBtn = document.getElementById('addbtn-'+id);
+  const qtyEl = document.getElementById('qty-'+id);
+  const qnumEl = document.getElementById('qnum-'+id);
+  if (!addBtn) return;
+  if (q > 0) {
+    addBtn.style.display = 'none';
+    qtyEl.classList.add('show');
+    qnumEl.textContent = q;
+  } else {
+    addBtn.style.display = 'flex';
+    addBtn.classList.remove('in-cart');
+    qtyEl.classList.remove('show');
+  }
+}
+
+function updateCartBadge() {
+  const total = Object.values(cart).reduce((a,b) => a+b, 0);
+  const badge = document.getElementById('cartCount');
+  badge.textContent = total;
+  if (total > 0) badge.classList.add('show');
+  else badge.classList.remove('show');
+}
+
+function openCart() {
+  document.getElementById('cartOverlay').classList.add('open');
+  document.getElementById('cartPanel').classList.add('open');
+  renderCartPanel();
+}
+
+function closeCart() {
+  document.getElementById('cartOverlay').classList.remove('open');
+  document.getElementById('cartPanel').classList.remove('open');
+}
+
+function renderCartPanel() {
+  const ids = Object.keys(cart);
+  const itemsEl = document.getElementById('cartItems');
+  const summaryEl = document.getElementById('cartSummary');
+  const orderBtn = document.getElementById('placeOrderBtn');
+
+  if (ids.length === 0) {
+    itemsEl.innerHTML = `<div class="cart-empty"><div class="empty-icon">🍽️</div><p>Your cart is empty.<br>Add something delicious!</p></div>`;
+    summaryEl.innerHTML = '';
+    orderBtn.disabled = true;
+    return;
+  }
+
+  orderBtn.disabled = false;
+  let subtotal = 0;
+  let html = '';
+  ids.forEach(id => {
+    const item = MENU.find(m => m.id == id);
+    const q = cart[id];
+    subtotal += item.price * q;
+    html += `<div class="cart-item">
+      <div class="cart-item-emoji">${item.emoji}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">₹${item.price} × ${q} = ₹${item.price*q}</div>
+      </div>
+      <div class="cart-item-controls">
+        <button class="qty-btn" onclick="cartChangeQty(${id},-1)">−</button>
+        <span class="qty-num">${q}</span>
+        <button class="qty-btn" onclick="cartChangeQty(${id},1)">+</button>
+      </div>
+    </div>`;
+  });
+  itemsEl.innerHTML = html;
+
+  const gst = Math.round(subtotal * 0.05);
+  const total = subtotal + gst;
+  summaryEl.innerHTML = `
+    <div class="summary-row"><span>Subtotal</span><span>₹${subtotal}</span></div>
+    <div class="summary-row"><span>GST (5%)</span><span>₹${gst}</span></div>
+    <div class="summary-row total"><span>Total</span><span class="amt">₹${total}</span></div>
+  `;
+}
+
+function cartChangeQty(id, delta) {
+  cart[id] = (cart[id] || 0) + delta;
+  if (cart[id] <= 0) delete cart[id];
+  updateCardUI(id);
+  updateCartBadge();
+  renderCartPanel();
+}
+
+function placeOrder() {
+  const orderId = '#SRV-' + Math.floor(1000 + Math.random()*9000);
+  document.getElementById('orderId').textContent = orderId;
+  closeCart();
+  document.getElementById('successModal').classList.add('show');
+}
+
+function closeSuccess() {
+  document.getElementById('successModal').classList.remove('show');
+  cart = {};
+  updateCartBadge();
+  renderMenu(currentCat);
+}
+
+// ── 3D Canvas Background ──
+function initCanvas() {
+  const canvas = document.getElementById('bgCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  class Particle {
+    constructor() { this.reset(); }
+    reset() {
+      this.x = Math.random() * W;
+      this.y = Math.random() * H;
+      this.z = Math.random() * 1.5 + 0.2;
+      this.r = Math.random() * 2 + 0.5;
+      this.vx = (Math.random() - 0.5) * 0.3;
+      this.vy = -Math.random() * 0.4 - 0.1;
+      this.alpha = Math.random() * 0.5 + 0.1;
+      this.color = Math.random() > 0.5 ? '201,168,76' : '212,88,42';
+    }
+    update() {
+      this.x += this.vx;
+      this.y += this.vy;
+      if (this.y < -10 || this.x < -10 || this.x > W+10) this.reset();
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r * this.z, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(${this.color},${this.alpha * this.z})`;
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+  // Grid lines
+  function drawGrid() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(201,168,76,0.04)';
+    ctx.lineWidth = 1;
+    const size = 60;
+    for (let x = 0; x < W; x += size) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = 0; y < H; y += size) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+  }
+
+  let t = 0;
+  function loop() {
+    t += 0.005;
+    drawGrid();
+    particles.forEach(p => { p.update(); p.draw(); });
+    // Subtle center glow
+    const grd = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, W*0.6);
+    grd.addColorStop(0, 'rgba(201,168,76,0.04)');
+    grd.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0,0,W,H);
+    requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+initCanvas();
+</script>
+</body>
+</html>
